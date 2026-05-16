@@ -34,6 +34,7 @@ public class jwtService {
     public String generateToken(User user) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("role","ROLE_"+user.getRole());
+        claims.put("user_id",user.getId());
         claims.put("userName" , user.getUsername());
         return createToken(claims, user.getEmail());
     }

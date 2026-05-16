@@ -1,9 +1,16 @@
 package com.mediQueue.mediQueue_backend.service.auth;
 
+import com.mediQueue.mediQueue_backend.dto.request.DoctorRegister;
 import com.mediQueue.mediQueue_backend.dto.request.Login;
+import com.mediQueue.mediQueue_backend.dto.request.PatientRegister;
 import com.mediQueue.mediQueue_backend.dto.request.Register;
+import com.mediQueue.mediQueue_backend.entity.Doctor;
+import com.mediQueue.mediQueue_backend.entity.Patient;
 import com.mediQueue.mediQueue_backend.entity.User;
 import com.mediQueue.mediQueue_backend.repo.AuthRepo;
+import com.mediQueue.mediQueue_backend.repo.PatientRepo;
+import jakarta.transaction.Transactional;
+import com.mediQueue.mediQueue_backend.exception.BadRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -18,6 +25,10 @@ public class AuthService implements UserDetailsService {
     AuthRepo authRepo;
     @Autowired
     PasswordEncoder passwordEncoder;
+    @Autowired
+    PatientRepo patientRepo;
+    @Autowired
+    com.mediQueue.mediQueue_backend.repo.DoctorRepo doctorRepo;
 
 
     public String register(Register userRegDto) {
@@ -31,8 +42,135 @@ public class AuthService implements UserDetailsService {
         return "User added successfully";
     }
 
+    @Transactional
+    public String patientRegister (PatientRegister patientRegDto) {
+        if (patientRegDto == null || patientRegDto.getRegister() == null) {
+            throw new BadRequest("Registration details are required");
+        }
+
+        Register reg = patientRegDto.getRegister();
+        if (reg.getEmail() == null || reg.getEmail().isBlank()) {
+            throw new BadRequest("Email is required");
+        }
+        if (reg.getPassword() == null || reg.getPassword().isBlank()) {
+            throw new BadRequest("Password is required");
+        }
+        if (reg.getUsername() == null || reg.getUsername().isBlank()) {
+            throw new BadRequest("Username is required");
+        }
+
+        // Check if the email is already registered
+        if (authRepo.findByEmail(reg.getEmail()) != null) {
+            throw new BadRequest("Email already registered");
+        }
+
+        // Encode and set password
+        reg.setPassword(passwordEncoder.encode(reg.getPassword()));
+
+        User user = new User();
+        user.setEmail(reg.getEmail());
+        user.setPassword(reg.getPassword());
+        user.setRole(reg.getRole());
+        user.setName(reg.getUsername());
+
+        try {
+            authRepo.save(user);
+        } catch (Exception e) {
+            throw new BadRequest("Failed to save user account: " + e.getMessage());
+        }
+
+        Patient patient = new Patient();
+        patient.setFirst_Name(patientRegDto.getFirst_Name());
+        patient.setLast_name(patientRegDto.getLast_name());
+        patient.setPhone_number(patientRegDto.getPhone_number());
+        patient.setAddress(patientRegDto.getAddress());
+        patient.setUser(user);
+
+        try {
+            patientRepo.save(patient);
+        } catch (Exception e) {
+            // Transactional will rollback the user save as well when we throw a RuntimeException
+            throw new BadRequest("Failed to save patient details: " + e.getMessage());
+        }
+
+        return "Patient added successfully";
+    }
+
+    @Transactional
+    public String doctorRegister (DoctorRegister doctorRegDto) {
+        if (doctorRegDto == null || doctorRegDto.getRegister() == null) {
+            throw new BadRequest("Registration details are required");
+        }
+
+        Register reg = doctorRegDto.getRegister();
+        if (reg.getEmail() == null || reg.getEmail().isBlank()) {
+            throw new BadRequest("Email is required");
+        }
+        if (reg.getPassword() == null || reg.getPassword().isBlank()) {
+            throw new BadRequest("Password is required");
+        }
+        if (reg.getUsername() == null || reg.getUsername().isBlank()) {
+            throw new BadRequest("Username is required");
+        }
+
+        // Validate doctor-specific fields
+        if (doctorRegDto.getFirstName() == null || doctorRegDto.getFirstName().isBlank()) {
+            throw new BadRequest("First name is required");
+        }
+        if (doctorRegDto.getLastName() == null || doctorRegDto.getLastName().isBlank()) {
+            throw new BadRequest("Last name is required");
+        }
+        if (doctorRegDto.getSpecialized_area() == null || doctorRegDto.getSpecialized_area().isBlank()) {
+            throw new BadRequest("Specialized area is required");
+        }
+        if (doctorRegDto.getHospital() == null || doctorRegDto.getHospital().isBlank()) {
+            throw new BadRequest("Hospital name is required");
+        }
+        if (doctorRegDto.getPhone_number() == null || doctorRegDto.getPhone_number().isBlank()) {
+            throw new BadRequest("Phone number is required");
+        }
+
+        // Check if the email is already registered
+        if (authRepo.findByEmail(reg.getEmail()) != null) {
+            throw new BadRequest("Email already registered");
+        }
+
+        // Encode and set password
+        reg.setPassword(passwordEncoder.encode(reg.getPassword()));
+
+        User user = new User();
+        user.setEmail(reg.getEmail());
+        user.setPassword(reg.getPassword());
+        user.setRole(reg.getRole());
+        user.setName(reg.getUsername());
+
+        try {
+            authRepo.save(user);
+        } catch (Exception e) {
+            throw new BadRequest("Failed to save user account: " + e.getMessage());
+        }
+
+        Doctor doctor = new Doctor();
+        doctor.setFirstName(doctorRegDto.getFirstName());
+        doctor.setLastName(doctorRegDto.getLastName());
+        doctor.setSpecialized_area(doctorRegDto.getSpecialized_area());
+        doctor.setHospital(doctorRegDto.getHospital());
+        doctor.setExperience_years(doctorRegDto.getExperience_years());
+        doctor.setPhone_number(doctorRegDto.getPhone_number());
+        doctor.setUser(user);
+
+        try {
+            doctorRepo.save(doctor);
+        } catch (Exception e) {
+            // Transactional will rollback the user save as well when we throw a RuntimeException
+            throw new BadRequest("Failed to save doctor details: " + e.getMessage());
+        }
+
+        return "Doctor added successfully";
+    }
 
 
+ // Special function for the authontication processs
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = authRepo.findByEmail(username);

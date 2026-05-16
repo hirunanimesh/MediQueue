@@ -1,6 +1,8 @@
 package com.mediQueue.mediQueue_backend.controller;
 
+import com.mediQueue.mediQueue_backend.dto.request.DoctorRegister;
 import com.mediQueue.mediQueue_backend.dto.request.Login;
+import com.mediQueue.mediQueue_backend.dto.request.PatientRegister;
 import com.mediQueue.mediQueue_backend.dto.request.Register;
 import com.mediQueue.mediQueue_backend.entity.User;
 import com.mediQueue.mediQueue_backend.service.auth.AuthService;
@@ -15,7 +17,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,10 +34,29 @@ public class Auth {
     @Autowired
     private jwtService jwtService;
 
+    @PostMapping("/register/patient")
+    public ResponseEntity<StandardResponse> patientRegister(@RequestBody PatientRegister patientRegisterDto) {
+        String result = authService.patientRegister(patientRegisterDto);
+        return new ResponseEntity<>(
+                new StandardResponse(201, "Success", result),
+                HttpStatus.CREATED
+        );
+    }
+    @PostMapping("/register/doctor")
+    public ResponseEntity<StandardResponse> doctorRegister(@RequestBody DoctorRegister doctorRegisterDto) {
+        String result = authService.doctorRegister(doctorRegisterDto);
+        return new ResponseEntity<>(
+                new StandardResponse(201, "Success", result),
+                HttpStatus.CREATED
+        );
+    }
+//    @PostMapping("/register/recep")
+//    Public Res
+
     @PostMapping("/register")
     public ResponseEntity<StandardResponse> registerUser(@RequestBody Register userRegDto){
         authService.register(userRegDto);
-        return new ResponseEntity<StandardResponse>(
+        return new ResponseEntity<>(
                 new StandardResponse(201, "Success", ""),
                 HttpStatus.CREATED
         );
@@ -45,35 +65,29 @@ public class Auth {
 
     @PostMapping("/login")
     public ResponseEntity<StandardResponse> loginUser(@RequestBody Login userLoginDto){
+
         UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                 userLoginDto.getEmail(),
                 userLoginDto.getPassword());
         Authentication authentication = authenticationManager.authenticate(authToken);
 
-        if (authentication.isAuthenticated()) {
-            User user = (User) authentication.getPrincipal();
-            String jwt = jwtService.generateToken(user);
+        User user = (User) authentication.getPrincipal();
+        String jwt = jwtService.generateToken(user);
 
-            ResponseCookie cookie = ResponseCookie.from("jwt", jwt)
-                    .httpOnly(true)
-                    .secure(false) // true in production (HTTPS)
-                    .path("/")
-                    .maxAge(24 * 60 * 60)
-                    .sameSite("Strict")
-                    .build();
+        ResponseCookie cookie = ResponseCookie.from("jwt", jwt)
+                .httpOnly(true)
+                .secure(false) // true in production (HTTPS)
+                .path("/")
+                .maxAge(24 * 60 * 60)
+                .sameSite("Strict")
+                .build();
 
-            StandardResponse response = new StandardResponse();
-            response.setCode(200);
-            response.setMessage("Login successful");
-            response.setData(jwt);
+        StandardResponse response = new StandardResponse(200, "Success", jwt);
 
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                    .body(response);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(response);
 
-        }else{
-            throw new UsernameNotFoundException("Invalid username or password");
-        }
 
     }
 
