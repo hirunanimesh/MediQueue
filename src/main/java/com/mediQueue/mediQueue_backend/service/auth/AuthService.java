@@ -1,16 +1,21 @@
 package com.mediQueue.mediQueue_backend.service.auth;
 
 import com.mediQueue.mediQueue_backend.dto.request.DoctorRegister;
-import com.mediQueue.mediQueue_backend.dto.request.Login;
 import com.mediQueue.mediQueue_backend.dto.request.PatientRegister;
+import com.mediQueue.mediQueue_backend.dto.request.RecepRegister;
 import com.mediQueue.mediQueue_backend.dto.request.Register;
 import com.mediQueue.mediQueue_backend.entity.Doctor;
 import com.mediQueue.mediQueue_backend.entity.Patient;
+import com.mediQueue.mediQueue_backend.entity.Receptionist;
 import com.mediQueue.mediQueue_backend.entity.User;
+import com.mediQueue.mediQueue_backend.entity.ENUM.Role;
 import com.mediQueue.mediQueue_backend.repo.AuthRepo;
+import com.mediQueue.mediQueue_backend.repo.DoctorRepo;
 import com.mediQueue.mediQueue_backend.repo.PatientRepo;
+import com.mediQueue.mediQueue_backend.repo.ReceptionistRepo;
 import jakarta.transaction.Transactional;
 import com.mediQueue.mediQueue_backend.exception.BadRequest;
+import com.mediQueue.mediQueue_backend.exception.Unauthorized;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -28,10 +33,12 @@ public class AuthService implements UserDetailsService {
     @Autowired
     PatientRepo patientRepo;
     @Autowired
-    com.mediQueue.mediQueue_backend.repo.DoctorRepo doctorRepo;
+    DoctorRepo doctorRepo;
+    @Autowired
+    ReceptionistRepo receptionistRepo;
 
 
-    public String register(Register userRegDto) {
+    public void register(Register userRegDto) {
         userRegDto.setPassword(passwordEncoder.encode(userRegDto.getPassword()));
         User user = new User();
         user.setEmail(userRegDto.getEmail());
@@ -39,7 +46,6 @@ public class AuthService implements UserDetailsService {
         user.setRole(userRegDto.getRole());
         user.setName(userRegDto.getUsername());
         authRepo.save(user);
-        return "User added successfully";
     }
 
     @Transactional
@@ -167,6 +173,54 @@ public class AuthService implements UserDetailsService {
         }
 
         return "Doctor added successfully";
+    }
+
+    @Transactional
+    public String recepRegister(RecepRegister recepRegDto, User currentUser) {
+
+        if (recepRegDto == null) {
+            throw new BadRequest("Registration details are required");
+        }
+
+        String firstName = recepRegDto.getFirstName().isBlank() ? "" : recepRegDto.getFirstName();
+        String lastName = (recepRegDto.getLastName().isBlank()) ? "" : recepRegDto.getLastName();
+        String phoneNumber = recepRegDto.getPhoneNumber().isBlank() ? "" : recepRegDto.getPhoneNumber();
+        //extract register details
+        Register reg = recepRegDto.getRegister();
+        String email = reg.getEmail();
+        reg.setPassword(passwordEncoder.encode(reg.getPassword()));
+
+        if (authRepo.findByEmail(email) != null) {
+            throw new BadRequest("Email already registered");
+        }
+
+        Doctor doctor = doctorRepo.findByUser_Id(currentUser.getId())
+                .orElseThrow(() -> new BadRequest("Doctor profile not found for the authenticated user"));
+
+        if (receptionistRepo.findByDoctor_Id(doctor.getId()).isPresent()) {
+            throw new BadRequest("This doctor already has a receptionist");
+        }
+
+        User receptionistUser = new User();
+        receptionistUser.setEmail(email);
+        receptionistUser.setPassword(reg.getPassword());
+
+        receptionistUser.setRole(Role.RECEPTIONIST);
+        receptionistUser.setName(firstName + " " + lastName);
+
+        authRepo.save(receptionistUser);
+
+        Receptionist receptionist = new Receptionist();
+        receptionist.setFirstName(firstName);
+        receptionist.setLastName(lastName);
+        receptionist.setPhoneNumber(phoneNumber);
+        receptionist.setDoctor(doctor);
+        receptionist.setUser(receptionistUser);
+        doctor.setReceptionist(receptionist);
+
+        receptionistRepo.save(receptionist);
+
+        return "Receptionist added successfully";
     }
 
 

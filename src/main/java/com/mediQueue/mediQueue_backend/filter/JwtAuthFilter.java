@@ -33,6 +33,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             try {
+                //here user name is the email
                 String username = jwtService.extractUsername(token);
                 if (username != null) {
                     UserDetails userDetails = authService.loadUserByUsername(username);
@@ -46,6 +47,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     }
                 }
             } catch (JwtException e) {
+                throw new Unauthorized("Invalid or expired token");
                 // Ignore malformed/expired token and continue without authentication.
 
             }

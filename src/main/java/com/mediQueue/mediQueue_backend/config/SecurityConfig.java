@@ -12,7 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 
 @Configuration
 @EnableWebSecurity
@@ -22,22 +22,26 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter) throws Exception {
         http
                 // Disable CSRF (not needed for stateless JWT)
-                .csrf(csrf -> csrf.disable())
+                .csrf(AbstractHttpConfigurer::disable)
 
                 // Configure endpoint authorization
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
-                        .requestMatchers("/api/v1/auth/register/**",
+                        .requestMatchers("/api/v1/auth/register/patient",
+                                "/api/v1/auth/register/doctor",
                                 "/api/v1/auth/login",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html").permitAll()
 
+                        // Doctor-only receptionist registration
+                        .requestMatchers("/api/v1/auth/register/recep").hasAuthority("ROLE_DOCTOR")
+
                         // Role-based endpoints
-                        .requestMatchers("api/v1/patient/**").hasAuthority("ROLE_PATIENT")
-                        .requestMatchers("api/v1/admin/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers("api/v1/receptionist/**").hasAuthority("ROLE_RECEPTIONIST")
-                        .requestMatchers("api/v1/doctor/**").hasAuthority("ROLE_DOCTOR")
+                        .requestMatchers("/api/v1/patient/**").hasAuthority("ROLE_PATIENT")
+                        .requestMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("/api/v1/receptionist/**").hasAuthority("ROLE_RECEPTIONIST")
+                        .requestMatchers("/api/v1/doctor/**").hasAuthority("ROLE_DOCTOR")
 
                         // All other endpoints require authentication
                         .anyRequest().authenticated()

@@ -3,8 +3,10 @@ package com.mediQueue.mediQueue_backend.controller;
 import com.mediQueue.mediQueue_backend.dto.request.DoctorRegister;
 import com.mediQueue.mediQueue_backend.dto.request.Login;
 import com.mediQueue.mediQueue_backend.dto.request.PatientRegister;
+import com.mediQueue.mediQueue_backend.dto.request.RecepRegister;
 import com.mediQueue.mediQueue_backend.dto.request.Register;
 import com.mediQueue.mediQueue_backend.entity.User;
+import com.mediQueue.mediQueue_backend.exception.Unauthorized;
 import com.mediQueue.mediQueue_backend.service.auth.AuthService;
 import com.mediQueue.mediQueue_backend.service.auth.jwtService;
 import com.mediQueue.mediQueue_backend.utils.StandardResponse;
@@ -50,8 +52,18 @@ public class Auth {
                 HttpStatus.CREATED
         );
     }
-//    @PostMapping("/register/recep")
-//    Public Res
+    @PostMapping("/register/recep")
+    public ResponseEntity<StandardResponse> recepRegister(@RequestBody RecepRegister recepRegisterDto, Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof User currentUser)) {
+            throw new Unauthorized("Authentication is required");
+        }
+
+        String result = authService.recepRegister(recepRegisterDto, currentUser);
+        return new ResponseEntity<>(
+                new StandardResponse(201, "Success", result),
+                HttpStatus.CREATED
+        );
+    }
 
     @PostMapping("/register")
     public ResponseEntity<StandardResponse> registerUser(@RequestBody Register userRegDto){

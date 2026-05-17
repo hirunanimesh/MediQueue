@@ -13,6 +13,7 @@ public class Receptionist {
     private String lastName;
     private String phoneNumber;
 
+
     @OneToOne
     @JoinColumn(name = "doctor_id")
     private Doctor doctor;

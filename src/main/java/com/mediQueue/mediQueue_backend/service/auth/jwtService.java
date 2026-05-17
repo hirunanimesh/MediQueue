@@ -55,7 +55,7 @@ public class jwtService {
     private SecretKey getSignKey() {
         return key;
     }
-
+    //here username is email
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
