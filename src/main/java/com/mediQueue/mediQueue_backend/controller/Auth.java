@@ -38,6 +38,7 @@ public class Auth {
 
     @PostMapping("/register/patient")
     public ResponseEntity<StandardResponse> patientRegister(@RequestBody PatientRegister patientRegisterDto) {
+        System.out.println("came here");
         String result = authService.patientRegister(patientRegisterDto);
         return new ResponseEntity<>(
                 new StandardResponse(201, "Success", result),

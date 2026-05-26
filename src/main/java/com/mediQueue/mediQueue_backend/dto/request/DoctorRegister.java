@@ -11,5 +11,5 @@ public class DoctorRegister {
     private String hospital;
     private int experience_years;
     private String phone_number;
-
+    private String profile_picture;
 }

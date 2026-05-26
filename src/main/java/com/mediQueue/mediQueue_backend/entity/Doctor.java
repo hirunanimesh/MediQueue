@@ -16,6 +16,7 @@ public class Doctor {
     private String hospital;
     private int experience_years;
     private String phone_number;
+    private String profile_picture;
     @OneToOne
     @JoinColumn(name = "user_id")
     private User user;

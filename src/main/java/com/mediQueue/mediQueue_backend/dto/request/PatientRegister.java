@@ -10,6 +10,7 @@ public class PatientRegister {
     private String last_name;
     private String phone_number;
     private String address;
+    private String profile_picture;
 
 }
 

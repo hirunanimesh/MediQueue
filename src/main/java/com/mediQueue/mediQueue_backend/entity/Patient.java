@@ -14,6 +14,7 @@ public class Patient {
     private String last_name;
     private String phone_number;
     private String address;
+    private String profile_picture;
 
     @OneToOne
     @JoinColumn(name = "user_id")

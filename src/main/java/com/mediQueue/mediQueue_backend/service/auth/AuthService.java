@@ -90,6 +90,7 @@ public class AuthService implements UserDetailsService {
         patient.setLast_name(patientRegDto.getLast_name());
         patient.setPhone_number(patientRegDto.getPhone_number());
         patient.setAddress(patientRegDto.getAddress());
+        patient.setProfile_picture(patientRegDto.getProfile_picture());
         patient.setUser(user);
 
         try {
@@ -163,6 +164,7 @@ public class AuthService implements UserDetailsService {
         doctor.setHospital(doctorRegDto.getHospital());
         doctor.setExperience_years(doctorRegDto.getExperience_years());
         doctor.setPhone_number(doctorRegDto.getPhone_number());
+        doctor.setProfile_picture(doctorRegDto.getProfile_picture());
         doctor.setUser(user);
 
         try {
