@@ -38,11 +38,19 @@ public class SecurityConfig {
                         // Doctor-only receptionist registration
                         .requestMatchers("/api/v1/auth/register/recep").hasAuthority("ROLE_DOCTOR")
 
+                        // Medical center creation restricted to doctors
+                        .requestMatchers("/api/v1/medical-center/create").hasAuthority("ROLE_DOCTOR")
+
+                        // Medical center endpoints: doctors and patients can access other routes
+                        .requestMatchers("/api/v1/medical-center/**").hasAnyAuthority("ROLE_DOCTOR","ROLE_PATIENT")
+                        .requestMatchers("/api/v1/medical-center/update").hasAnyAuthority("ROLE_DOCTOR")
+
                         // Role-based endpoints
                         .requestMatchers("/api/v1/patient/**").hasAuthority("ROLE_PATIENT")
                         .requestMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/api/v1/receptionist/**").hasAuthority("ROLE_RECEPTIONIST")
                         .requestMatchers("/api/v1/doctor/**").hasAuthority("ROLE_DOCTOR")
+
 
                         // All other endpoints require authentication
                         .anyRequest().authenticated()

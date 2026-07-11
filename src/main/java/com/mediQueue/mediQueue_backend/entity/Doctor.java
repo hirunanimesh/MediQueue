@@ -1,14 +1,18 @@
 package com.mediQueue.mediQueue_backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 
 import java.util.HashSet;
 import java.util.Set;
 
 @Entity
 @Table(name = "doctor")
-@Data
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Doctor {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -22,12 +26,15 @@ public class Doctor {
     private String profile_picture;
     @OneToOne
     @JoinColumn(name = "user_id")
+    @JsonIgnore
     private User user;
 
     @OneToOne(mappedBy = "doctor")
+    @JsonIgnore
     private Receptionist receptionist;
 
-    @OneToMany(mappedBy = "doctor")
+    @OneToMany(mappedBy = "owner")
+    @JsonIgnore
     private Set<MedicalCenter> OwnedMedicalCenters;
 
     @ManyToMany
@@ -36,6 +43,7 @@ public class Doctor {
             joinColumns = @JoinColumn(name = "doctor_id"),
             inverseJoinColumns = @JoinColumn(name = "medical_center_id")
     )
+    @JsonIgnore
     private Set<MedicalCenter> assignedMedicalCenters = new HashSet<>();
 
 }

@@ -100,8 +100,6 @@ public class Auth {
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(response);
-
-
     }
 
 }
