@@ -2,9 +2,11 @@ package com.mediQueue.mediQueue_backend.service.serviceIMPL;
 
 import com.mediQueue.mediQueue_backend.dto.request.MedicalCenterDTO;
 import com.mediQueue.mediQueue_backend.dto.request.MedicalCenterUpdateDTO;
+import com.mediQueue.mediQueue_backend.dto.response.DoctorOwnedMedicalCentersResponse;
 import com.mediQueue.mediQueue_backend.dto.response.MedicalCenterResponse;
 import com.mediQueue.mediQueue_backend.entity.Doctor;
 import com.mediQueue.mediQueue_backend.entity.MedicalCenter;
+import com.mediQueue.mediQueue_backend.entity.User;
 import com.mediQueue.mediQueue_backend.repo.DoctorRepo;
 import com.mediQueue.mediQueue_backend.repo.MedicalCenterRepo;
 import com.mediQueue.mediQueue_backend.service.MedicalCenterInterface;
@@ -13,6 +15,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -68,5 +71,16 @@ public class MedicalCenterIMPL implements MedicalCenterInterface {
 
         return "Medical Center updated successfully.";
 
+    }
+
+    @Override
+    public ArrayList<DoctorOwnedMedicalCentersResponse> getOwnedMedicalCenters(User user) {
+        Doctor doc = doctorRepo.findByUser_Id(user.getId()).orElseThrow(() -> new RuntimeException("Doctor not found for user id: " + user.getId()));
+        Set<MedicalCenter> ownedMedicalCenters = doc.getOwnedMedicalCenters();
+        ArrayList<DoctorOwnedMedicalCentersResponse> list = new ArrayList<>();
+        for (MedicalCenter medicalCenter : ownedMedicalCenters) {
+            list.add(modelMapper.map(medicalCenter, DoctorOwnedMedicalCentersResponse.class));
+        }
+        return list;
     }
 }

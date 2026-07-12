@@ -42,8 +42,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/medical-center/create").hasAuthority("ROLE_DOCTOR")
 
                         // Medical center endpoints: doctors and patients can access other routes
-                        .requestMatchers("/api/v1/medical-center/**").hasAnyAuthority("ROLE_DOCTOR","ROLE_PATIENT")
                         .requestMatchers("/api/v1/medical-center/update").hasAnyAuthority("ROLE_DOCTOR")
+                        .requestMatchers("/api/v1/medical-center/owned-medical-centers").hasAnyAuthority("ROLE_DOCTOR")
 
                         // Role-based endpoints
                         .requestMatchers("/api/v1/patient/**").hasAuthority("ROLE_PATIENT")

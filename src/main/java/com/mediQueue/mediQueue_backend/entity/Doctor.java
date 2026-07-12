@@ -1,6 +1,7 @@
 package com.mediQueue.mediQueue_backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -34,8 +35,7 @@ public class Doctor {
     private Receptionist receptionist;
 
     @OneToMany(mappedBy = "owner")
-    @JsonIgnore
-    private Set<MedicalCenter> OwnedMedicalCenters;
+    private Set<MedicalCenter> ownedMedicalCenters =  new HashSet<>();
 
     @ManyToMany
     @JoinTable(
