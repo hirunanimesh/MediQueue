@@ -83,4 +83,15 @@ public class MedicalCenterIMPL implements MedicalCenterInterface {
         }
         return list;
     }
+
+    @Override
+    public ArrayList<DoctorOwnedMedicalCentersResponse> getAssignedMedicalCenters(User user) {
+        Doctor doc = doctorRepo.findByUser_Id(user.getId()).orElseThrow(() -> new RuntimeException("Doctor not found for user id: " + user.getId()));
+        Set<MedicalCenter> assignedMedicalCenters = doc.getAssignedMedicalCenters();
+        ArrayList<DoctorOwnedMedicalCentersResponse> list = new ArrayList<>();
+        for (MedicalCenter medicalCenter : assignedMedicalCenters) {
+            list.add(modelMapper.map(medicalCenter, DoctorOwnedMedicalCentersResponse.class));
+        }
+        return list;
+    }
 }

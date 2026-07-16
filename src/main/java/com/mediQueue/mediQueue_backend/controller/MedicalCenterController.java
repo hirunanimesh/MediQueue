@@ -86,4 +86,16 @@ public class MedicalCenterController {
         ArrayList<DoctorOwnedMedicalCentersResponse> ownedMedicalCenters = medicalCenterIMPL.getOwnedMedicalCenters(currentUser);
         return ResponseEntity.ok(new StandardResponse(200, "Success", ownedMedicalCenters));
     }
+    @GetMapping("/assigned-medical-centers")
+    public ResponseEntity<StandardResponse> assignedMedicalCenters() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return ResponseEntity.status(401).body(new StandardResponse(401, "Unauthorized", "User is not authenticated"));
+        }
+        if (!(auth.getPrincipal() instanceof User currentUser)) {
+            return ResponseEntity.status(401).body(new StandardResponse(401, "Unauthorized", "Invalid user principal"));
+        }
+        ArrayList<DoctorOwnedMedicalCentersResponse> asignedMedicalCenters = medicalCenterIMPL.getAssignedMedicalCenters(currentUser);
+        return ResponseEntity.ok(new StandardResponse(200, "Success", asignedMedicalCenters));
+    }
 }

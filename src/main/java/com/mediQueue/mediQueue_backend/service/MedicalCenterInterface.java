@@ -15,4 +15,5 @@ public interface MedicalCenterInterface {
     public MedicalCenterResponse saveMedicalCenter(MedicalCenterDTO medicalCenter , Doctor doctor);
     public String update(MedicalCenterUpdateDTO medicalCenterUpdateDTO, Long medicalCenterId , Long doctorId);
     public ArrayList<DoctorOwnedMedicalCentersResponse> getOwnedMedicalCenters(User user);
+    public ArrayList<DoctorOwnedMedicalCentersResponse> getAssignedMedicalCenters(User user);
 }
