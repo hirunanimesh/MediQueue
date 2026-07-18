@@ -72,6 +72,7 @@ public class MedicalCenterController {
         String res = medicalCenterIMPL.update(medicalCenterUpdateDTO , medicalCenterId , CurrentUserId);
         return ResponseEntity.ok(new StandardResponse(200, "Success", res));
     }
+
     @GetMapping("/owned-medical-centers")
     public ResponseEntity<StandardResponse> ownedMedicalCenters() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -86,6 +87,7 @@ public class MedicalCenterController {
         ArrayList<DoctorOwnedMedicalCentersResponse> ownedMedicalCenters = medicalCenterIMPL.getOwnedMedicalCenters(currentUser);
         return ResponseEntity.ok(new StandardResponse(200, "Success", ownedMedicalCenters));
     }
+
     @GetMapping("/assigned-medical-centers")
     public ResponseEntity<StandardResponse> assignedMedicalCenters() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -98,4 +100,5 @@ public class MedicalCenterController {
         ArrayList<DoctorOwnedMedicalCentersResponse> asignedMedicalCenters = medicalCenterIMPL.getAssignedMedicalCenters(currentUser);
         return ResponseEntity.ok(new StandardResponse(200, "Success", asignedMedicalCenters));
     }
+
 }
