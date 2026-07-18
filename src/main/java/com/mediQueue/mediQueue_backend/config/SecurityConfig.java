@@ -53,6 +53,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/receptionist/**").hasAuthority("ROLE_RECEPTIONIST")
                         .requestMatchers("/api/v1/doctor/**").hasAuthority("ROLE_DOCTOR")
 
+                        //session based enpoints
+                        .requestMatchers("/api/v1/session/**").hasAnyAuthority("ROLE_DOCTOR", "ROLE_RECEPTIONIST", "ROLE_PATIENT","ROLE_ADMIN")
+
 
                         // All other endpoints require authentication
                         .anyRequest().authenticated()
