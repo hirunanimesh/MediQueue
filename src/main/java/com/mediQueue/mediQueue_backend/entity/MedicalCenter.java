@@ -36,4 +36,7 @@ public class MedicalCenter {
 
     @ManyToMany(mappedBy = "assignedMedicalCenters")
     private Set<Doctor> doctors = new HashSet<>();
+
+    @OneToMany(mappedBy = "medicalCenter")
+    private Set<Session> sessions = new HashSet<>();
 }

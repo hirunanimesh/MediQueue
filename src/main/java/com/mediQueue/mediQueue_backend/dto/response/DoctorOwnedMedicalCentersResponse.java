@@ -1,12 +1,14 @@
 package com.mediQueue.mediQueue_backend.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mediQueue.mediQueue_backend.entity.Session;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalTime;
+import java.util.List;
 
 @Getter
 @Setter
@@ -27,5 +29,6 @@ public class DoctorOwnedMedicalCentersResponse {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "HH:mm:ss")
     private LocalTime closesAt;
+
 
 }

@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
@@ -43,7 +44,7 @@ public class Session {
     private MedicalCenter medicalCenter;
 
     @Column(nullable = false)
-    private LocalTime sessionDate;
+    private LocalDate sessionDate;
 
     @Column(nullable = false)
     private LocalTime startTime;
