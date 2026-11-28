@@ -94,4 +94,15 @@ public class MedicalCenterIMPL implements MedicalCenterInterface {
         }
         return list;
     }
+
+    @Override
+    public ArrayList<DoctorOwnedMedicalCentersResponse> getAllMedicalCenters() {
+        Iterable<MedicalCenter> allMedicalCenters = medicalCenterRepo.findAll();
+        ArrayList<DoctorOwnedMedicalCentersResponse> list = new ArrayList<>();
+        for (MedicalCenter medicalCenter : allMedicalCenters) {
+            list.add(modelMapper.map(medicalCenter, DoctorOwnedMedicalCentersResponse.class));
+        }
+        return list;
+    }
+
 }

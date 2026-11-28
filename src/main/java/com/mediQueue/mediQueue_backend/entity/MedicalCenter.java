@@ -1,5 +1,6 @@
 package com.mediQueue.mediQueue_backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -39,4 +40,8 @@ public class MedicalCenter {
 
     @OneToMany(mappedBy = "medicalCenter")
     private Set<Session> sessions = new HashSet<>();
+
+    @OneToMany(mappedBy = "medicalCenter")
+    @JsonIgnore
+    private Set<Requests> requests = new HashSet<>();
 }

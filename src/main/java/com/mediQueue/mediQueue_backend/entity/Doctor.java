@@ -46,4 +46,8 @@ public class Doctor {
     @JsonIgnore
     private Set<MedicalCenter> assignedMedicalCenters = new HashSet<>();
 
+    @OneToMany(mappedBy = "doctor")
+    @JsonIgnore
+    private Set<Requests> requests = new HashSet<>();
+
 }

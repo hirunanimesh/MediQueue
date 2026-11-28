@@ -22,5 +22,4 @@ public class MediQueueBackendApplication {
 		return modelMapper;
 	}
 
-
 }
