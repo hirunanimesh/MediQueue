@@ -7,6 +7,7 @@ import com.mediQueue.mediQueue_backend.entity.ENUM.RequestStatus;
 import com.mediQueue.mediQueue_backend.entity.MedicalCenter;
 import com.mediQueue.mediQueue_backend.entity.Requests;
 import com.mediQueue.mediQueue_backend.entity.User;
+import com.mediQueue.mediQueue_backend.exception.BadRequest;
 import com.mediQueue.mediQueue_backend.repo.DoctorRepo;
 import com.mediQueue.mediQueue_backend.repo.MedicalCenterRepo;
 import com.mediQueue.mediQueue_backend.repo.RequestRepo;
@@ -16,9 +17,11 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 @Service
@@ -108,20 +111,35 @@ public class DoctorIMPL implements DoctorInterface {
     }
 
     @Override
+    @Transactional
     public String solveRequest(User currentUser, Long requestId, String status) {
-        Requests request = RequestRepo.findById(requestId).orElse(null);
-        if (request == null) {
-            throw new RuntimeException("Request not found.");
+        Doctor ownerDoctor = doctorRepo.findByUser_Id(currentUser.getId())
+                .orElseThrow(() -> new BadRequest("Doctor profile not found for the authenticated user."));
+        Requests request = RequestRepo.findById(requestId)
+                .orElseThrow(() -> new BadRequest("Request not found."));
+
+        MedicalCenter medicalCenter = request.getMedicalCenter();
+        if (medicalCenter.getOwner() == null
+                || !medicalCenter.getOwner().getId().equals(ownerDoctor.getId())) {
+            throw new BadRequest("Only the medical center owner can solve this request.");
         }
-        if ("ACCEPTED".equals(status)) {
+
+        String normalizedStatus = status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
+        if ("ACCEPTED".equals(normalizedStatus)) {
             request.setStatus(RequestStatus.ACCEPTED);
-        }
-        else if ("REJECTED".equals(status)){
+
+            // The doctor on the request is the doctor being assigned. The
+            // authenticated doctor is only the medical center owner.
+            Doctor requestingDoctor = request.getDoctor();
+            requestingDoctor.getAssignedMedicalCenters().add(medicalCenter);
+            medicalCenter.getDoctors().add(requestingDoctor);
+            doctorRepo.save(requestingDoctor);
+        } else if ("REJECTED".equals(normalizedStatus)) {
             request.setStatus(RequestStatus.REJECTED);
+        } else {
+            throw new BadRequest("Status must be ACCEPTED or REJECTED.");
         }
-        else {
-            throw new RuntimeException("Invalid status.");
-        }
+
         RequestRepo.save(request);
         return "Request status updated successfully.";
 

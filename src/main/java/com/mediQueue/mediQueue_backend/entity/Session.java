@@ -59,7 +59,9 @@ public class Session {
     private Integer currentNumber = 0;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    // Keep this as VARCHAR so adding enum values (such as RUNNING) does not
+    // require a database-specific ENUM alteration.
+    @Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
     private SessionStatus status;
 
     private LocalDateTime startedAt;

@@ -7,5 +7,8 @@ import java.util.Optional;
 
 public interface ReceptionistRepo extends JpaRepository<Receptionist, Long> {
     Optional<Receptionist> findByDoctor_Id(Long doctorId);
+    Optional<Receptionist> findByUser_Id(Long userId);
+
+    boolean existsByMedicalCenters_Id(Long medicalCenterId);
 }
 

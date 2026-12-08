@@ -5,12 +5,14 @@ import com.mediQueue.mediQueue_backend.dto.request.PatientRegister;
 import com.mediQueue.mediQueue_backend.dto.request.RecepRegister;
 import com.mediQueue.mediQueue_backend.dto.request.Register;
 import com.mediQueue.mediQueue_backend.entity.Doctor;
+import com.mediQueue.mediQueue_backend.entity.MedicalCenter;
 import com.mediQueue.mediQueue_backend.entity.Patient;
 import com.mediQueue.mediQueue_backend.entity.Receptionist;
 import com.mediQueue.mediQueue_backend.entity.User;
 import com.mediQueue.mediQueue_backend.entity.ENUM.Role;
 import com.mediQueue.mediQueue_backend.repo.AuthRepo;
 import com.mediQueue.mediQueue_backend.repo.DoctorRepo;
+import com.mediQueue.mediQueue_backend.repo.MedicalCenterRepo;
 import com.mediQueue.mediQueue_backend.repo.PatientRepo;
 import com.mediQueue.mediQueue_backend.repo.ReceptionistRepo;
 import jakarta.transaction.Transactional;
@@ -23,6 +25,11 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
 @Service
 public class AuthService implements UserDetailsService {
 
@@ -34,6 +41,8 @@ public class AuthService implements UserDetailsService {
     PatientRepo patientRepo;
     @Autowired
     DoctorRepo doctorRepo;
+    @Autowired
+    MedicalCenterRepo medicalCenterRepo;
     @Autowired
     ReceptionistRepo receptionistRepo;
 
@@ -203,6 +212,30 @@ public class AuthService implements UserDetailsService {
             throw new BadRequest("This doctor already has a receptionist");
         }
 
+        List<Long> requestedCenterIds = recepRegDto.getMedicalCenterIds();
+        if (requestedCenterIds == null || requestedCenterIds.isEmpty() || requestedCenterIds.contains(null)) {
+            throw new BadRequest("Select at least one valid medical center");
+        }
+
+        Set<Long> uniqueCenterIds = new LinkedHashSet<>(requestedCenterIds);
+        List<MedicalCenter> selectedCenters = medicalCenterRepo.findAllById(uniqueCenterIds);
+        if (selectedCenters.size() != uniqueCenterIds.size()) {
+            throw new BadRequest("One or more selected medical centers were not found");
+        }
+
+        Set<Long> assignedCenterIds = new HashSet<>();
+        doctor.getAssignedMedicalCenters().forEach(center -> assignedCenterIds.add(center.getId()));
+        for (MedicalCenter center : selectedCenters) {
+            boolean isOwned = center.getOwner() != null
+                    && center.getOwner().getId().equals(doctor.getId());
+            if (!isOwned && !assignedCenterIds.contains(center.getId())) {
+                throw new BadRequest("You can assign a receptionist only to your owned or assigned medical centers");
+            }
+            if (receptionistRepo.existsByMedicalCenters_Id(center.getId())) {
+                throw new BadRequest("Medical center " + center.getName() + " already has a receptionist");
+            }
+        }
+
         User receptionistUser = new User();
         receptionistUser.setEmail(email);
         receptionistUser.setPassword(reg.getPassword());
@@ -218,6 +251,7 @@ public class AuthService implements UserDetailsService {
         receptionist.setPhoneNumber(phoneNumber);
         receptionist.setDoctor(doctor);
         receptionist.setUser(receptionistUser);
+        receptionist.setMedicalCenters(new HashSet<>(selectedCenters));
         doctor.setReceptionist(receptionist);
 
         receptionistRepo.save(receptionist);
