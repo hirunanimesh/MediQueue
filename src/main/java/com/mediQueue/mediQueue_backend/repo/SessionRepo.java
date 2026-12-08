@@ -13,6 +13,7 @@ import jakarta.persistence.LockModeType;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,6 +22,21 @@ public interface SessionRepo extends JpaRepository<Session,Long> {
     Boolean existsBySessionTemplateAndSessionDate(SessionTemplates sessionTemplate, LocalDate date);
 
     List<Session> findAllByMedicalCenter_Id(long medicalCenterId);
+
+    @Query("""
+            SELECT s
+            FROM Session s
+            WHERE s.medicalCenter.id = :medicalCenterId
+              AND s.status = :status
+              AND (s.sessionDate > :today OR (s.sessionDate = :today AND s.startTime >= :currentTime))
+            ORDER BY s.sessionDate, s.startTime
+            """)
+    List<Session> findUpcomingByMedicalCenter(
+            @Param("medicalCenterId") long medicalCenterId,
+            @Param("status") SessionStatus status,
+            @Param("today") LocalDate today,
+            @Param("currentTime") LocalTime currentTime
+    );
 
     @Query("""
             SELECT s

@@ -23,7 +23,7 @@ public class SessionScheduler {
 
     private final SessionRepo sessionRepository;
 
-    @Scheduled(cron = "00 39 16 * * *")
+    @Scheduled(cron = "00 29 20 * * *")
     public void createDailySessions(){
         LocalDate today = LocalDate.now();
 //        DayOfWeek todayDay = today.getDayOfWeek();
