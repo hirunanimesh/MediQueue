@@ -46,6 +46,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/medical-center/owned-medical-centers").hasAnyAuthority("ROLE_DOCTOR")
                         .requestMatchers("/api/v1/medical-center/**").hasAnyAuthority("ROLE_DOCTOR","ROLE_PATIENT")
                         .requestMatchers("/api/v1/session-template/**").hasAuthority("ROLE_DOCTOR")
+                        .requestMatchers("/api/v1/notifications/**").authenticated()
 
 
                         // Role-based endpoints
