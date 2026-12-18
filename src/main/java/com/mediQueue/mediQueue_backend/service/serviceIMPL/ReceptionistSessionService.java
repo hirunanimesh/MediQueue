@@ -9,7 +9,9 @@ import com.mediQueue.mediQueue_backend.entity.User;
 import com.mediQueue.mediQueue_backend.exception.BadRequest;
 import com.mediQueue.mediQueue_backend.repo.ReceptionistRepo;
 import com.mediQueue.mediQueue_backend.repo.SessionRepo;
+import com.mediQueue.mediQueue_backend.event.SessionStartedEvent;
 import jakarta.transaction.Transactional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -19,10 +21,16 @@ import java.util.List;
 public class ReceptionistSessionService {
     private final ReceptionistRepo receptionistRepo;
     private final SessionRepo sessionRepo;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ReceptionistSessionService(ReceptionistRepo receptionistRepo, SessionRepo sessionRepo) {
+    public ReceptionistSessionService(
+            ReceptionistRepo receptionistRepo,
+            SessionRepo sessionRepo,
+            ApplicationEventPublisher eventPublisher
+    ) {
         this.receptionistRepo = receptionistRepo;
         this.sessionRepo = sessionRepo;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -52,7 +60,9 @@ public class ReceptionistSessionService {
         }
         session.setStatus(SessionStatus.RUNNING);
         session.setStartedAt(LocalDateTime.now());
-        return toDTO(sessionRepo.save(session));
+        Session savedSession = sessionRepo.save(session);
+        eventPublisher.publishEvent(new SessionStartedEvent(savedSession.getId()));
+        return toDTO(savedSession);
     }
 
     @Transactional

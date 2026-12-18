@@ -20,4 +20,8 @@ public interface PatientBookingRepo extends JpaRepository<PatientBooking, Long> 
 
     @Query("SELECT COALESCE(MAX(booking.number), 0) FROM PatientBooking booking WHERE booking.session.id = :sessionId")
     Integer findMaximumNumberBySessionId(@Param("sessionId") Long sessionId);
+
+    @Query("SELECT DISTINCT booking.patient.user.id FROM PatientBooking booking " +
+            "WHERE booking.session.id = :sessionId")
+    List<Long> findDistinctUserIdsBySessionId(@Param("sessionId") Long sessionId);
 }
